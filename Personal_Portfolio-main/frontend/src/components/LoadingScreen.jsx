@@ -1,0 +1,376 @@
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+/* ──────────────────────────────────────────────
+   Luxury "Hello." + 1→100% Loading Screen
+   - Orbital SVG progress ring synced to 1..100%
+   - Counter-rotating ambient halo & glowing dot
+   - Smooth 60fps requestAnimationFrame counter
+   ────────────────────────────────────────────── */
+
+const RING_RADIUS = 148;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const PARTICLES = [
+  { top: '18%', left: '22%', size: 4, delay: 0, dur: 3.4 },
+  { top: '24%', left: '76%', size: 5, delay: 0.4, dur: 3.8 },
+  { top: '72%', left: '18%', size: 3, delay: 0.7, dur: 3.2 },
+  { top: '76%', left: '80%', size: 4, delay: 0.2, dur: 4.0 },
+  { top: '14%', left: '52%', size: 3, delay: 0.9, dur: 3.5 },
+  { top: '84%', left: '48%', size: 4, delay: 0.5, dur: 3.6 },
+];
+
+export default function LoadingScreen({ onDone }) {
+  const [phase, setPhase] = useState('in'); // 'in' | 'out'
+  const [progress, setProgress] = useState(1);
+
+  useEffect(() => {
+    const duration = 4800; // ms for 1 -> 100 (~5.7s total with hold & exit)
+    const startTime = performance.now();
+    let frameId;
+    let exitTimer;
+
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      // Smooth easeInOutCubic curve for organic acceleration & precision finish
+      const eased = t < 0.5
+        ? 4 * t * t * t
+        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const value = Math.max(1, Math.min(100, Math.round(1 + eased * 99)));
+      setProgress(value);
+
+      if (t < 1) {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        exitTimer = setTimeout(() => setPhase('out'), 400);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frameId);
+      if (exitTimer) clearTimeout(exitTimer);
+    };
+  }, []);
+
+  const dashOffset = RING_CIRCUMFERENCE * (1 - progress / 100);
+  const statusText =
+    progress < 35
+      ? 'Initializing Experience'
+      : progress < 75
+        ? 'Loading Projects & Assets'
+        : progress < 100
+          ? 'Polishing Interface'
+          : 'Ready';
+
+  return (
+    <AnimatePresence onExitComplete={onDone}>
+      {phase === 'in' && (
+        <motion.div
+          key="loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'radial-gradient(circle at 50% 48%, #0b0e1f 0%, #04050c 55%, #000 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Ambient breathing aurora glow */}
+          <motion.div
+            animate={{
+              scale: [0.95, 1.12, 0.98],
+              opacity: [0.45, 0.8, 0.5],
+            }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{
+              position: 'absolute',
+              width: 'min(520px, 90vw)',
+              height: 'min(520px, 90vw)',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(108,99,255,0.22) 0%, rgba(67,232,184,0.08) 45%, transparent 72%)',
+              filter: 'blur(32px)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Subtle floating ambient particles */}
+          {PARTICLES.map((p, idx) => (
+            <motion.span
+              key={idx}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{
+                opacity: [0.15, 0.75, 0.15],
+                y: [-8, 8, -8],
+                scale: [0.85, 1.25, 0.85],
+              }}
+              transition={{
+                duration: p.dur,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              style={{
+                position: 'absolute',
+                top: p.top,
+                left: p.left,
+                width: p.size,
+                height: p.size,
+                borderRadius: '50%',
+                background: idx % 2 === 0 ? '#8b83ff' : '#43e8b8',
+                boxShadow: idx % 2 === 0
+                  ? '0 0 12px rgba(139,131,255,0.9)'
+                  : '0 0 12px rgba(67,232,184,0.9)',
+                pointerEvents: 'none',
+              }}
+            />
+          ))}
+
+          {/* Center Orbital Ring + "Hello." */}
+          <div
+            style={{
+              position: 'relative',
+              width: 'min(340px, 84vw)',
+              height: 'min(340px, 84vw)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'column',
+            }}
+          >
+            {/* Outer slowly spinning dashed orbital ring */}
+            <motion.svg
+              viewBox="0 0 340 340"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+              }}
+            >
+              <circle
+                cx="170"
+                cy="170"
+                r="162"
+                fill="none"
+                stroke="rgba(139,131,255,0.18)"
+                strokeWidth="1"
+                strokeDasharray="4 10"
+              />
+              {/* Orbiting comet dot */}
+              <circle
+                cx="170"
+                cy="8"
+                r="3.5"
+                fill="#43e8b8"
+                style={{ filter: 'drop-shadow(0 0 8px #43e8b8)' }}
+              />
+            </motion.svg>
+
+            {/* Counter-rotating inner subtle halo */}
+            <motion.svg
+              viewBox="0 0 340 340"
+              animate={{ rotate: -360 }}
+              transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+              }}
+            >
+              <circle
+                cx="170"
+                cy="170"
+                r="134"
+                fill="none"
+                stroke="rgba(67,232,184,0.12)"
+                strokeWidth="1"
+                strokeDasharray="18 14"
+              />
+            </motion.svg>
+
+            {/* Main 1 -> 100% progress arc */}
+            <svg
+              viewBox="0 0 340 340"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                transform: 'rotate(-90deg)',
+                pointerEvents: 'none',
+              }}
+            >
+              <defs>
+                <linearGradient id="loaderArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#6c63ff" />
+                  <stop offset="55%" stopColor="#a78bfa" />
+                  <stop offset="100%" stopColor="#43e8b8" />
+                </linearGradient>
+              </defs>
+              {/* Track */}
+              <circle
+                cx="170"
+                cy="170"
+                r={RING_RADIUS}
+                fill="none"
+                stroke="rgba(255,255,255,0.06)"
+                strokeWidth="3"
+              />
+              {/* Active progress stroke */}
+              <circle
+                cx="170"
+                cy="170"
+                r={RING_RADIUS}
+                fill="none"
+                stroke="url(#loaderArcGrad)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray={RING_CIRCUMFERENCE}
+                strokeDashoffset={dashOffset}
+                style={{
+                  filter: 'drop-shadow(0 0 10px rgba(108,99,255,0.65))',
+                }}
+              />
+            </svg>
+
+            {/* Center Content: Hello. + Name */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.86 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: '"Snell Roundhand", "Brush Script MT", "Apple Chancery", "Dancing Script", cursive',
+                  fontSize: 'clamp(58px, 12vw, 94px)',
+                  fontWeight: 400,
+                  color: '#fff',
+                  letterSpacing: '-0.02em',
+                  display: 'block',
+                  lineHeight: 1.08,
+                  textShadow: '0 0 40px rgba(255,255,255,0.18), 0 0 90px rgba(108,99,255,0.35)',
+                  WebkitFontSmoothing: 'antialiased',
+                }}
+              >
+                Hello.
+              </span>
+
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 0.55, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
+                style={{
+                  marginTop: '10px',
+                  color: '#fff',
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  fontFamily: '"DM Sans", sans-serif',
+                }}
+              >
+                Vrund Darji
+              </motion.p>
+            </motion.div>
+          </div>
+
+          {/* 1 -> 100% Digital Readout + Glowing Progress Bar */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            style={{
+              position: 'relative',
+              zIndex: 2,
+              marginTop: '28px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '10px',
+              width: 'min(260px, 72vw)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                width: '100%',
+                fontFamily: '"DM Sans", sans-serif',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.45)',
+                }}
+              >
+                {statusText}
+              </span>
+              <span
+                style={{
+                  fontFamily: '"Syne", sans-serif',
+                  fontSize: '22px',
+                  fontWeight: 700,
+                  fontVariantNumeric: 'tabular-nums',
+                  background: 'linear-gradient(135deg, #ffffff 0%, #a78bfa 55%, #43e8b8 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  filter: 'drop-shadow(0 0 12px rgba(108,99,255,0.4))',
+                }}
+              >
+                {progress}%
+              </span>
+            </div>
+
+            {/* Thin neon bar */}
+            <div
+              style={{
+                width: '100%',
+                height: '3px',
+                borderRadius: '999px',
+                background: 'rgba(255,255,255,0.08)',
+                overflow: 'hidden',
+                position: 'relative',
+              }}
+            >
+              <div
+                style={{
+                  width: `${progress}%`,
+                  height: '100%',
+                  borderRadius: '999px',
+                  background: 'linear-gradient(90deg, #6c63ff 0%, #a78bfa 55%, #43e8b8 100%)',
+                  boxShadow: '0 0 12px rgba(67,232,184,0.7)',
+                }}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
