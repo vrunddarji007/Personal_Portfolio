@@ -152,10 +152,10 @@ function Contact({ showToast }) {
           <a href="tel:+916354252455" className="tech-pill" aria-label="Call Vrund">
             <PhoneIcon /> +91 6354252455
           </a>
-          <a href="https://linkedin.com/in/vrund-darji" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="LinkedIn profile">
+          <a href="https://www.linkedin.com/in/vrund-darji-0179742b7/" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="LinkedIn profile">
             <LinkedInIcon /> LinkedIn
           </a>
-          <a href="https://github.com/vrunddarji" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="GitHub profile">
+          <a href="https://github.com/vrunddarji007" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="GitHub profile">
             <GitHubIcon /> GitHub
           </a>
         </div>

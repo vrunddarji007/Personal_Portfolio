@@ -26,7 +26,7 @@ function Footer() {
         {/* Socials */}
         <div className="footer-socials">
           <a
-            href="https://github.com/vrunddarji"
+            href="https://github.com/vrunddarji007"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -36,7 +36,7 @@ function Footer() {
             </svg>
           </a>
           <a
-            href="https://linkedin.com/in/vrund-darji"
+            href="https://www.linkedin.com/in/vrund-darji-0179742b7/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"

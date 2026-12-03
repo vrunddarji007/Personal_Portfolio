@@ -54,16 +54,16 @@ function About() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <svg className="about-avatar-ring" viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true" style={{ overflow: 'visible' }}>
+          <svg className="about-avatar-ring" viewBox="0 0 408 508" preserveAspectRatio="none" aria-hidden="true" style={{ overflow: 'visible' }}>
             <path 
               id="ringPath" 
-              d="M 150 1 L 270 1 A 29 29 0 0 1 299 30 L 299 350 A 29 29 0 0 1 270 379 L 30 379 A 29 29 0 0 1 1 350 L 1 30 A 29 29 0 0 1 30 1 Z" 
+              d="M 204 1 L 374 1 A 33 33 0 0 1 407 34 L 407 474 A 33 33 0 0 1 374 507 L 34 507 A 33 33 0 0 1 1 474 L 1 34 A 33 33 0 0 1 34 1 Z" 
               fill="none" 
-              stroke="rgba(108, 99, 255, 0.3)" 
-              strokeWidth="1" 
+              stroke="rgba(108, 99, 255, 0.35)" 
+              strokeWidth="1.5" 
               vectorEffect="non-scaling-stroke"
             />
-            <circle r="4" fill="#6c63ff" style={{ filter: 'drop-shadow(0 0 8px #6c63ff)' }}>
+            <circle r="5.5" fill="#6c63ff" style={{ filter: 'drop-shadow(0 0 12px #6c63ff)' }}>
               <animateMotion dur="8s" repeatCount="indefinite">
                 <mpath href="#ringPath" />
               </animateMotion>
@@ -133,23 +133,6 @@ function About() {
                 </div>
               </div>
             ))}
-          </motion.div>
-
-          {/* Currently learning pills */}
-          <motion.div
-            variants={fadeUp} custom={4}
-            initial="hidden" whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            style={{ marginTop: '24px' }}
-          >
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-              Currently Exploring
-            </p>
-            <div className="tech-row" style={{ justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
-              {['AWS Cloud', 'Docker', 'PostgreSQL', 'Firebase', 'System Design'].map(item => (
-                <span key={item} className="tag learning-tag">{item}</span>
-              ))}
-            </div>
           </motion.div>
         </div>
       </div>

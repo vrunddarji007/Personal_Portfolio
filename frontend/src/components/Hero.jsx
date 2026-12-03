@@ -169,20 +169,6 @@ function Hero() {
           </div>
         ))}
       </motion.div>
-
-      {/* ── Scroll indicator ── */}
-      <motion.div
-        className="scroll-indicator"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 1 }}
-        aria-hidden="true"
-      >
-        <div className="scroll-mouse">
-          <div className="scroll-dot" />
-        </div>
-        <span>Scroll</span>
-      </motion.div>
     </section>
   );
 }

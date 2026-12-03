@@ -4,14 +4,53 @@ import axios from 'axios';
 import BackgroundCanvas from '../components/BackgroundCanvas';
 import { API_URL } from '../config';
 
+const FALLBACK_MINI_PROJECTS = [
+  {
+    _id: 'mp-1',
+    title: 'E-commerce Website',
+    desc: 'A responsive e-commerce web application with modern UI/UX principles, product showcasing, and clean navigation.',
+    tags: ['HTML5', 'CSS3', 'JavaScript'],
+    icon: '🛒',
+    bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)',
+    liveUrl: 'https://vrunddarji007.github.io/E-commerce-Website/',
+    githubUrl: 'https://github.com/vrunddarji007/E-commerce-Website',
+    imageUrl: '/E-commerce Website.png',
+    order: 0,
+  },
+  {
+    _id: 'mp-2',
+    title: 'OIBSIP Temperature Converter',
+    desc: 'An intuitive temperature conversion tool supporting Celsius, Fahrenheit, and Kelvin with real-time dynamic UI updates.',
+    tags: ['JavaScript', 'HTML5', 'CSS3'],
+    icon: '🌡️',
+    bgGradient: 'linear-gradient(135deg, #FF4B2B, #FF416C)',
+    liveUrl: 'https://vrunddarji007.github.io/OIBSIP-Temperature-Converter/',
+    githubUrl: 'https://github.com/vrunddarji007/OIBSIP-Temperature-Converter',
+    imageUrl: '/OIBSIP Temperature Converter.png',
+    order: 1,
+  },
+  {
+    _id: 'mp-3',
+    title: 'Mack EV Conversions',
+    desc: 'A sleek, modern landing page for an Electric Vehicle conversion business, focusing on sustainability and high performance.',
+    tags: ['Web Design', 'UI/UX', 'CSS3'],
+    icon: '⚡',
+    bgGradient: 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)',
+    liveUrl: 'https://vrunddarji007.github.io/Mack-EV-Conversions/',
+    githubUrl: 'https://github.com/vrunddarji007/Mack-EV-Conversions',
+    imageUrl: '/Mack EV Conversions.png',
+    order: 2,
+  },
+];
+
 function MiniProjects() {
-  const [miniProjects, setMiniProjects] = useState([]);
+  const [miniProjects, setMiniProjects] = useState(FALLBACK_MINI_PROJECTS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     axios.get(`${API_URL}/settings`)
       .then(res => {
-        if (res.data.success && res.data.data.miniProjects) {
+        if (res.data.success && res.data.data.miniProjects?.length > 0) {
           setMiniProjects(res.data.data.miniProjects.sort((a, b) => (a.order || 0) - (b.order || 0)));
         }
       })
@@ -27,8 +66,8 @@ function MiniProjects() {
         
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '60px' }}>
           <div>
-            <Link to="/" className="section-tag" style={{ margin: '0 0 16px 0', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-              ← Back to Home
+            <Link to="/#projects" state={{ scrollTo: 'projects' }} className="section-tag" style={{ margin: '0 0 16px 0', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+              ← Back to Projects
             </Link>
             <h1 className="section-title" style={{ margin: '0' }}>More <span className="hl">Projects</span></h1>
             <p className="section-sub" style={{ margin: '12px 0 0 0', textAlign: 'left' }}>

@@ -136,15 +136,6 @@ function Navbar() {
           {/* Action Buttons */}
           <div className="nav-right" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <a
-              href="/resume"
-              className="nav-cta"
-              aria-label="View Resume"
-              style={{ background: 'rgba(108,99,255,0.1)', color: 'var(--accent)', border: '1px solid var(--accent)', padding: '8px 20px' }}
-              onClick={(e) => handleNavClick(e, 'resume', true)}
-            >
-              Resume
-            </a>
-            <a
               href="/#contact"
               className="nav-cta"
               aria-label="Hire me"
@@ -182,9 +173,6 @@ function Navbar() {
             </li>
           ))}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '20px' }}>
-            <a href="/resume" className="mobile-cta" style={{ background: 'rgba(108,99,255,0.1)', color: 'var(--accent)', border: '1px solid var(--accent)' }} onClick={(e) => handleNavClick(e, 'resume', true)}>
-              Resume
-            </a>
             <a href="/#contact" className="mobile-cta" onClick={(e) => handleNavClick(e, 'contact', false)}>
               Hire Me
             </a>

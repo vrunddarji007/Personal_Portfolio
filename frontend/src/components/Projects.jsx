@@ -5,7 +5,7 @@ import axios from 'axios';
 import { API_URL } from '../config';
 import {
   IconReact, IconNode, IconNextJS, IconPython,
-  IconTS, IconJS, IconMongo, IconAngular, IconFastAPI, IconExpress,
+  IconTS, IconJS, IconMongo, IconAngular, IconFastAPI, IconExpress, IconTailwind,
 } from './Icons';
 
 /* ─────────────────────────────────────────────────────
@@ -28,6 +28,7 @@ const techIconMap = {
   'angular': IconAngular, 'angular 18': IconAngular,
   'fastapi': IconFastAPI, 'flask/fastapi': IconFastAPI,
   'express': IconExpress, 'express.js': IconExpress,
+  'tailwind': IconTailwind, 'tailwind css': IconTailwind,
 };
 
 function TechIcon({ name }) {
@@ -41,27 +42,39 @@ function TechIcon({ name }) {
 const FALLBACK_PROJECTS = [
   {
     _id: '1',
-    title: 'AI-Powered Interview Platform',
-    description: 'AI-powered interview preparation platform with secure authentication, AI mock interviews, resume analysis, and personalized feedback. Responsive React SPA with protected routes and REST API integration via scalable Python/FastAPI backend.',
-    gradient: 'linear-gradient(135deg,#0a0f2e,#1a1060,#0d1f3c)',
-    stack: ['React', 'Python', 'FastAPI', 'JWT', 'OpenAI API'],
-    liveUrl: '#', githubUrl: '#', ctaLabel: 'Live Demo ↗', category: 'react',
+    title: 'IndiaHomes — Premium Real Estate Marketplace',
+    description: 'Production-ready MEAN real estate platform with JWT authentication, Google OAuth login, transactional emails (Nodemailer), multi-image uploads (Multer), and dynamic property search with multi-parameter filtering.',
+    gradient: 'linear-gradient(135deg,#1a0a00,#3d1f00,#1a0f0a)',
+    stack: ['Angular 18', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'Google OAuth', 'JWT'],
+    liveUrl: 'https://india-house-kappa.vercel.app/',
+    githubUrl: 'https://github.com/vrunddarji007/IndiaHouse',
+    imageUrl: '/IndiaHomes Real Estate Marketplace.png',
+    ctaLabel: 'Live Demo ↗',
+    category: 'angular',
   },
   {
     _id: '2',
-    title: 'IndiaHomes — Real Estate Marketplace',
-    description: 'Production-ready full-stack real estate platform with JWT auth, Google OAuth login, property listings, and multi-image uploads. Compound indexing on MongoDB cut average API response time to under 250ms on 1,000+ records.',
-    gradient: 'linear-gradient(135deg,#1a0a00,#3d1f00,#1a0f0a)',
-    stack: ['Angular 18', 'Node.js', 'MongoDB', 'Socket.IO', 'JWT'],
-    liveUrl: '#', githubUrl: '#', ctaLabel: 'Live Demo ↗', category: 'angular',
+    title: 'UrbanNest — Real Estate & Real-Time Messaging Platform',
+    description: 'Full-stack MEAN platform with real-time one-to-one messaging via Socket.IO (message persistence, live typing indicators, instant notifications), multi-role JWT & RBAC (Admin, Agent, User), and dual-MongoDB architecture.',
+    gradient: 'linear-gradient(135deg,#001a1a,#003d3d,#001f2e)',
+    stack: ['Angular 18', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'Socket.IO', 'RxJS', 'JWT'],
+    liveUrl: 'https://urban-nest-flax.vercel.app/',
+    githubUrl: 'https://github.com/naivedhP2518/UrbanNest',
+    imageUrl: '/UrbanNest.png',
+    ctaLabel: 'Live Demo ↗',
+    category: 'angular',
   },
   {
     _id: '3',
-    title: 'UrbanNest — Real Estate & Messaging',
-    description: 'Full-stack MEAN platform with real-time one-to-one messaging via Socket.IO. Secure multi-role authentication and RBAC (Admin, Agent, User) with dual MongoDB architecture separating auth and application data.',
-    gradient: 'linear-gradient(135deg,#001a1a,#003d3d,#001f2e)',
-    stack: ['Angular 18', 'Node.js', 'MongoDB', 'Socket.IO', 'RxJS'],
-    liveUrl: '#', githubUrl: '#', ctaLabel: 'Live Demo ↗', category: 'angular',
+    title: 'AI-Powered Interview & Candidate Assessment Platform',
+    description: 'AI-powered mock interview and automated resume evaluation platform integrating OpenAI LLM APIs with a Python (Flask/FastAPI) backend, JWT authentication, protected client-side routing, and responsive React.js SPA.',
+    gradient: 'linear-gradient(135deg,#0a0f2e,#1a1060,#0d1f3c)',
+    stack: ['React.js', 'Python', 'FastAPI', 'OpenAI API', 'JWT', 'Tailwind CSS'],
+    liveUrl: 'https://smart-interview-xi.vercel.app/',
+    githubUrl: 'https://github.com/devangkshyap/Smart-Interview',
+    imageUrl: '/AI Powered Interview Platform.png',
+    ctaLabel: 'Live Demo ↗',
+    category: 'react',
   },
 ];
 
@@ -165,7 +178,7 @@ function Projects() {
         const cat = (p.category || '').toLowerCase();
         if (activeFilter === 'react') return cat === 'react';
         if (activeFilter === 'angular') return cat === 'angular';
-        if (activeFilter === 'fullstack') return cat === 'fullstack';
+        if (activeFilter === 'fullstack') return ['fullstack', 'react', 'angular'].includes(cat);
         return true;
       });
 
