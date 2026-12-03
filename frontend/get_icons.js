@@ -1,0 +1,1 @@
+import * as si from 'simple-icons'; ['siJavascript', 'siTypescript', 'siReact', 'siNodedotjs', 'siMongodb', 'siHtml5', 'siCss3', 'siTailwindcss', 'siAngular', 'siNextdotjs', 'siPython', 'siJava'].forEach(k => console.log(k, si[k]?.path));  
