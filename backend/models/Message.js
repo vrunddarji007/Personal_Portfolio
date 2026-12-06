@@ -30,6 +30,10 @@ const messageSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  archived: {
+    type: Boolean,
+    default: false,
+  },
 }, {
   timestamps: true,
 });

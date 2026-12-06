@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
@@ -12,37 +12,40 @@ import { Link } from 'react-router-dom';
 
 const ROLES = [
   'Full-Stack Developer',
+  'Web Developer',
+  'Software Developer',
   'MERN Stack Developer',
   'MEAN Stack Developer',
-  'React.js Developer',
-  'Node.js Developer',
 ];
 
 function useTypingEffect(words, typingSpeed = 80, deletingSpeed = 45, pauseMs = 1800) {
   const [displayed, setDisplayed] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const timeoutRef = useRef(null);
 
   useEffect(() => {
-    const tick = () => {
-      const current = words[wordIndex % words.length];
-      if (!isDeleting) {
-        setDisplayed(current.slice(0, displayed.length + 1));
-        if (displayed.length + 1 === current.length) {
-          timeoutRef.current = setTimeout(() => setIsDeleting(true), pauseMs);
-          return;
-        }
-      } else {
-        setDisplayed(current.slice(0, displayed.length - 1));
-        if (displayed.length - 1 === 0) {
-          setIsDeleting(false);
-          setWordIndex(i => i + 1);
-        }
-      }
-    };
-    timeoutRef.current = setTimeout(tick, isDeleting ? deletingSpeed : typingSpeed);
-    return () => clearTimeout(timeoutRef.current);
+    const current = words[wordIndex % words.length];
+
+    if (!isDeleting && displayed === current) {
+      const pauseTimer = setTimeout(() => setIsDeleting(true), pauseMs);
+      return () => clearTimeout(pauseTimer);
+    }
+
+    if (isDeleting && displayed === '') {
+      setIsDeleting(false);
+      setWordIndex((i) => i + 1);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setDisplayed(
+        isDeleting
+          ? current.slice(0, displayed.length - 1)
+          : current.slice(0, displayed.length + 1)
+      );
+    }, isDeleting ? deletingSpeed : typingSpeed);
+
+    return () => clearTimeout(timer);
   }, [displayed, isDeleting, wordIndex, words, typingSpeed, deletingSpeed, pauseMs]);
 
   return displayed;
@@ -61,7 +64,7 @@ function Hero() {
   const typedRole = useTypingEffect(ROLES);
 
   const stats = [
-    { label: 'Projects Built', value: '4+' },
+    { label: 'Projects Built', value: '2+' },
     { label: 'Stack', value: 'MERN+MEAN' },
     { label: 'Status', value: 'Open' },
     { label: 'Coffee / Day', value: '∞' },

@@ -85,10 +85,22 @@ router.post('/',
   }
 );
 
-// GET /api/contact — get all messages (admin only)
+// GET /api/contact — get active messages from the last 7 days (admin only)
+// Older messages are soft-archived so they disappear from the Admin Panel but stay permanently in MongoDB.
 router.get('/', adminAuth, async (req, res) => {
   try {
-    const messages = await Message.find().sort({ createdAt: -1 });
+    const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    await Message.updateMany(
+      { createdAt: { $lt: oneWeekAgo }, archived: { $ne: true } },
+      { $set: { archived: true } }
+    );
+
+    const messages = await Message.find({
+      createdAt: { $gte: oneWeekAgo },
+      archived: { $ne: true },
+    }).sort({ createdAt: -1 });
+
     res.json({ success: true, data: messages });
   } catch (error) {
     console.error('Fetch messages error:', error);

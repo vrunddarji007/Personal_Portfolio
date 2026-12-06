@@ -76,29 +76,19 @@ function App() {
 
   const isLoading = loadingSettings;
 
+  const withMaintenance = (element) => (
+    isLoading
+      ? <div style={{ height: '100vh', background: 'var(--bg)' }} />
+      : maintenanceMode ? <Maintenance /> : element
+  );
+
   return (
     <Router>
       <Routes>
-        <Route
-          path="/"
-          element={
-            isLoading
-              ? <div style={{ height: '100vh', background: 'var(--bg)' }} />
-              : maintenanceMode
-                ? <Maintenance />
-                : <Home showToast={showToast} />
-          }
-        />
+        <Route path="/" element={withMaintenance(<Home showToast={showToast} />)} />
         <Route path="/admin" element={<Admin showToast={showToast} />} />
-        <Route
-          path="/mini-projects"
-          element={
-            isLoading
-              ? <div style={{ height: '100vh', background: 'var(--bg)' }} />
-              : maintenanceMode ? <Maintenance /> : <MiniProjects />
-          }
-        />
-        <Route path="/resume" element={<ResumePage />} />
+        <Route path="/mini-projects" element={withMaintenance(<MiniProjects />)} />
+        <Route path="/resume" element={withMaintenance(<ResumePage />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 

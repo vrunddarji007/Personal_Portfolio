@@ -1210,9 +1210,9 @@ a:hover .project-card {
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: linear-gradient(135deg,
-      rgba(107, 99, 255, 0.255) 0%,
-      rgba(67, 232, 185, 0.199) 50%,
-      rgba(255, 101, 132, 0.192) 100%);
+      rgba(108, 99, 255, 0.3) 0%,
+      rgba(67, 232, 184, 0.12) 50%,
+      rgba(255, 101, 132, 0.1) 100%);
   backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   color: var(--text);
@@ -1254,10 +1254,7 @@ a:hover .project-card {
 
 .scroll-top-btn:hover {
   border-color: rgba(108, 99, 255, 0.5);
-  background: linear-gradient(135deg,
-      rgba(108, 99, 255, 0.3) 0%,
-      rgba(67, 232, 184, 0.12) 50%,
-      rgba(255, 101, 132, 0.1) 100%);
+  background: transparent;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.35) inset,
     0 -2px 8px rgba(0, 0, 0, 0.2) inset,
