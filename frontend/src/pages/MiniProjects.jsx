@@ -130,7 +130,7 @@ function MiniProjects() {
                   <div className="project-card-back">
                     <div className="project-body">
                       <h3 className="project-title" style={{ fontSize: '18px' }}>{mp.title}</h3>
-                      <p className="project-desc" style={{ fontSize: '13px' }}>{mp.desc}</p>
+                      <p className="project-desc" style={{ fontSize: '15px' }}>{mp.desc}</p>
                       {getMiniProjectFeatures(mp).length > 0 && (
                         <ul
                           style={{
@@ -139,8 +139,8 @@ function MiniProjects() {
                             margin: '0 0 12px 0',
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: '4px',
-                            fontSize: '12px',
+                            gap: '6px',
+                            fontSize: '13.5px',
                             color: 'var(--text-muted)',
                             lineHeight: 1.4,
                           }}

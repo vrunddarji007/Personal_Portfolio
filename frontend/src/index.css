@@ -837,10 +837,10 @@ a:hover .project-card {
 }
 
 .project-desc {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--text-muted);
   line-height: 1.65;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   flex: 1; /* Pushes stack and footer down if short */
 }
 

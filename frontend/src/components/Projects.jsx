@@ -166,8 +166,8 @@ function ProjectCard({ project, index }) {
                   margin: '0 0 14px 0',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '5px',
-                  fontSize: '12.5px',
+                  gap: '6px',
+                  fontSize: '14px',
                   color: 'var(--text-muted)',
                   lineHeight: 1.4,
                 }}
