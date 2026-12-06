@@ -15,7 +15,20 @@ const storage = multer.diskStorage({
     cb(null, 'avatar-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
-const upload = multer({ storage: storage });
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ALLOWED_IMAGE_TYPES.has(file.mimetype) && ALLOWED_IMAGE_EXTS.has(ext)) {
+      return cb(null, true);
+    }
+    return cb(new Error('Only JPG, PNG, and WebP images are allowed.'));
+  },
+});
 
 // Helper to get or create Singleton
 async function getSettings() {

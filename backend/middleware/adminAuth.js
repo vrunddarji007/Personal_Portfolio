@@ -16,8 +16,14 @@ function adminAuth(req, res, next) {
 
   const token = authHeader.split(' ')[1];
 
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    console.error('JWT_SECRET is not set in `.env`!');
+    return res.status(500).json({ success: false, message: 'Server configuration error.' });
+  }
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_for_dev_only');
+    const decoded = jwt.verify(token, jwtSecret);
     if (decoded.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'Forbidden. Admin role required.' });
     }
