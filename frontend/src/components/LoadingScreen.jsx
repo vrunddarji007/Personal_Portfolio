@@ -42,6 +42,25 @@ const PARTICLES = [
   { top: '22%', left: '40%', size: 2, delay: 1.2, dur: 2.6 },
 ];
 
+const SHOOTING_STARS = [
+  { top: '8%',  left: '10%', len: 110, delay: 0.2, dur: 1.4, repeatDelay: 1.6 },
+  { top: '18%', left: '45%', len: 130, delay: 0.9, dur: 1.3, repeatDelay: 1.9 },
+  { top: '6%',  left: '72%', len: 95,  delay: 1.5, dur: 1.2, repeatDelay: 2.0 },
+  { top: '32%', left: '5%',  len: 120, delay: 2.1, dur: 1.5, repeatDelay: 1.7 },
+  { top: '28%', left: '62%', len: 105, delay: 0.6, dur: 1.3, repeatDelay: 2.2 },
+  { top: '48%', left: '15%', len: 90,  delay: 1.8, dur: 1.2, repeatDelay: 1.8 },
+  { top: '12%', left: '28%', len: 115, delay: 2.6, dur: 1.4, repeatDelay: 1.5 },
+  { top: '40%', left: '80%', len: 100, delay: 1.2, dur: 1.3, repeatDelay: 2.1 },
+];
+
+const ASTEROIDS = [
+  { startX: '-8vw',  startY: '8vh',   endX: '105vw', endY: '68vh',  size: 16, delay: 0.3, dur: 4.2, rot: 280 },
+  { startX: '15vw',  startY: '-8vh',  endX: '92vw',  endY: '105vh', size: 12, delay: 1.1, dur: 3.8, rot: -220 },
+  { startX: '55vw',  startY: '-6vh',  endX: '110vw', endY: '62vh',  size: 18, delay: 0.7, dur: 4.5, rot: 320 },
+  { startX: '-6vw',  startY: '38vh',  endX: '88vw',  endY: '105vh', size: 11, delay: 1.9, dur: 3.6, rot: -300 },
+  { startX: '35vw',  startY: '-10vh', endX: '108vw', endY: '85vh',  size: 14, delay: 2.4, dur: 4.0, rot: 240 },
+];
+
 export default function LoadingScreen({ onDone }) {
   const [phase, setPhase] = useState('in'); // 'in' | 'out'
   const [progress, setProgress] = useState(1);
@@ -152,6 +171,72 @@ export default function LoadingScreen({ onDone }) {
                 boxShadow: idx % 2 === 0
                   ? '0 0 12px rgba(139,131,255,0.9)'
                   : '0 0 12px rgba(67,232,184,0.9)',
+                pointerEvents: 'none',
+              }}
+            />
+          ))}
+
+          {/* Falling shooting stars */}
+          {SHOOTING_STARS.map((s, idx) => (
+            <motion.div
+              key={`star-${idx}`}
+              initial={{ opacity: 0, x: 0, y: 0, rotate: 35 }}
+              animate={{
+                opacity: [0, 1, 1, 0],
+                x: [0, 260],
+                y: [0, 180],
+                rotate: 35,
+              }}
+              transition={{
+                duration: s.dur,
+                delay: s.delay,
+                repeat: Infinity,
+                repeatDelay: s.repeatDelay,
+                ease: 'easeOut',
+              }}
+              style={{
+                position: 'absolute',
+                top: s.top,
+                left: s.left,
+                width: s.len,
+                height: 2,
+                borderRadius: 999,
+                transformOrigin: 'right center',
+                background: 'linear-gradient(90deg, rgba(108,99,255,0) 0%, rgba(165,160,255,0.65) 60%, #ffffff 100%)',
+                boxShadow: '0 0 10px rgba(255,255,255,0.7)',
+                pointerEvents: 'none',
+              }}
+            />
+          ))}
+
+          {/* Falling asteroids */}
+          {ASTEROIDS.map((a, idx) => (
+            <motion.div
+              key={`ast-${idx}`}
+              initial={{ x: a.startX, y: a.startY, opacity: 0, rotate: 0 }}
+              animate={{
+                x: a.endX,
+                y: a.endY,
+                opacity: [0, 0.9, 0.9, 0],
+                rotate: a.rot,
+              }}
+              transition={{
+                duration: a.dur,
+                delay: a.delay,
+                repeat: Infinity,
+                ease: 'linear',
+              }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: a.size,
+                height: a.size,
+                clipPath: 'polygon(25% 5%, 78% 12%, 96% 48%, 74% 92%, 22% 88%, 4% 46%)',
+                background: idx % 2 === 0
+                  ? 'linear-gradient(135deg, #cbd5e1 0%, #64748b 55%, #1e293b 100%)'
+                  : 'linear-gradient(135deg, #a5b4fc 0%, #6c63ff 55%, #1e1b4b 100%)',
+                boxShadow: '0 0 14px rgba(108,99,255,0.55)',
                 pointerEvents: 'none',
               }}
             />
