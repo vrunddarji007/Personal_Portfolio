@@ -12,12 +12,34 @@ const RING_RADIUS = 148;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const PARTICLES = [
-  { top: '18%', left: '22%', size: 4, delay: 0, dur: 3.4 },
+  { top: '12%', left: '14%', size: 4, delay: 0.0, dur: 3.4 },
+  { top: '18%', left: '22%', size: 4, delay: 0.3, dur: 3.1 },
+  { top: '14%', left: '52%', size: 3, delay: 0.9, dur: 3.5 },
+  { top: '10%', left: '68%', size: 5, delay: 0.2, dur: 3.9 },
   { top: '24%', left: '76%', size: 5, delay: 0.4, dur: 3.8 },
+  { top: '16%', left: '88%', size: 3, delay: 1.1, dur: 2.9 },
+  { top: '28%', left: '10%', size: 5, delay: 0.6, dur: 3.7 },
+  { top: '34%', left: '30%', size: 2, delay: 1.3, dur: 2.7 },
+  { top: '32%', left: '64%', size: 3, delay: 0.5, dur: 3.3 },
+  { top: '36%', left: '86%', size: 4, delay: 0.8, dur: 4.1 },
+  { top: '46%', left: '8%',  size: 3, delay: 0.2, dur: 3.0 },
+  { top: '48%', left: '24%', size: 5, delay: 1.0, dur: 3.8 },
+  { top: '44%', left: '74%', size: 4, delay: 0.4, dur: 3.2 },
+  { top: '52%', left: '92%', size: 3, delay: 0.7, dur: 3.6 },
+  { top: '60%', left: '14%', size: 4, delay: 1.2, dur: 3.4 },
+  { top: '62%', left: '34%', size: 3, delay: 0.1, dur: 2.8 },
+  { top: '58%', left: '68%', size: 5, delay: 0.9, dur: 4.2 },
+  { top: '64%', left: '84%', size: 3, delay: 0.3, dur: 3.1 },
   { top: '72%', left: '18%', size: 3, delay: 0.7, dur: 3.2 },
   { top: '76%', left: '80%', size: 4, delay: 0.2, dur: 4.0 },
-  { top: '14%', left: '52%', size: 3, delay: 0.9, dur: 3.5 },
+  { top: '78%', left: '8%',  size: 5, delay: 0.5, dur: 3.7 },
+  { top: '80%', left: '36%', size: 4, delay: 1.4, dur: 3.3 },
   { top: '84%', left: '48%', size: 4, delay: 0.5, dur: 3.6 },
+  { top: '82%', left: '62%', size: 3, delay: 0.8, dur: 2.9 },
+  { top: '88%', left: '26%', size: 3, delay: 0.1, dur: 3.5 },
+  { top: '90%', left: '72%', size: 5, delay: 1.0, dur: 3.9 },
+  { top: '86%', left: '90%', size: 4, delay: 0.6, dur: 3.2 },
+  { top: '22%', left: '40%', size: 2, delay: 1.2, dur: 2.6 },
 ];
 
 export default function LoadingScreen({ onDone }) {
