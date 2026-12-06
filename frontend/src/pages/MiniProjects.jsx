@@ -16,6 +16,12 @@ const FALLBACK_MINI_PROJECTS = [
     githubUrl: 'https://github.com/vrunddarji007/E-commerce-Website',
     imageUrl: '/E-commerce Website.png',
     order: 0,
+    features: [
+      'Responsive product showcase & grid layout',
+      'Category navigation & interactive UI',
+      'Clean modern CSS3 styling & hover states',
+      'Mobile-friendly layout across screen sizes',
+    ],
   },
   {
     _id: 'mp-2',
@@ -28,6 +34,12 @@ const FALLBACK_MINI_PROJECTS = [
     githubUrl: 'https://github.com/vrunddarji007/OIBSIP-Temperature-Converter',
     imageUrl: '/OIBSIP Temperature Converter.png',
     order: 1,
+    features: [
+      'Instant Celsius, Fahrenheit & Kelvin conversion',
+      'Real-time dynamic UI updates on input',
+      'Input validation & clear reset controls',
+      'Lightweight, zero-dependency Vanilla JS',
+    ],
   },
   {
     _id: 'mp-3',
@@ -40,8 +52,25 @@ const FALLBACK_MINI_PROJECTS = [
     githubUrl: 'https://github.com/vrunddarji007/Mack-EV-Conversions',
     imageUrl: '/Mack EV Conversions.png',
     order: 2,
+    features: [
+      'Sleek EV conversion landing page UI',
+      'Performance & sustainability highlight sections',
+      'Custom CSS3 animations & responsive design',
+      'Clean typography & call-to-action layout',
+    ],
   },
 ];
+
+function getMiniProjectFeatures(mp) {
+  if (Array.isArray(mp.features) && mp.features.length > 0) {
+    return mp.features;
+  }
+  const t = (mp.title || '').toLowerCase();
+  if (t.includes('e-commerce') || t.includes('ecommerce')) return FALLBACK_MINI_PROJECTS[0].features;
+  if (t.includes('temperature')) return FALLBACK_MINI_PROJECTS[1].features;
+  if (t.includes('mack') || t.includes('ev')) return FALLBACK_MINI_PROJECTS[2].features;
+  return [];
+}
 
 function MiniProjects() {
   const [miniProjects, setMiniProjects] = useState(FALLBACK_MINI_PROJECTS);
@@ -102,6 +131,28 @@ function MiniProjects() {
                     <div className="project-body">
                       <h3 className="project-title" style={{ fontSize: '18px' }}>{mp.title}</h3>
                       <p className="project-desc" style={{ fontSize: '13px' }}>{mp.desc}</p>
+                      {getMiniProjectFeatures(mp).length > 0 && (
+                        <ul
+                          style={{
+                            listStyle: 'none',
+                            padding: 0,
+                            margin: '0 0 12px 0',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '4px',
+                            fontSize: '12px',
+                            color: 'var(--text-muted)',
+                            lineHeight: 1.4,
+                          }}
+                        >
+                          {getMiniProjectFeatures(mp).map((feat, idx) => (
+                            <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                              <span style={{ color: 'var(--accent3, #43e8b8)', fontWeight: 700, flexShrink: 0 }}>✓</span>
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <div className="project-stack">
                         {(mp.tags || []).map((tag, tIdx) => (
                           <span className="tag" key={tIdx}>{tag}</span>
