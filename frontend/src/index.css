@@ -1884,15 +1884,29 @@ footer {
     margin-bottom: 32px;
   }
 
-  /* Stat cards in a row on very small */
+  .hero-role-row {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: clamp(14px, 4.2vw, 18px);
+    gap: 6px;
+  }
+
+  /* Stat cards in a clean 2x2 grid on small screens */
   .hero-stats {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
   }
 
   .stat-card {
-    flex: 1 1 120px;
+    padding: 14px 10px;
+    min-width: 0;
+  }
+
+  .stat-num {
+    font-size: clamp(16px, 5vw, 22px);
+    word-break: break-word;
   }
 
   /* Footer */
