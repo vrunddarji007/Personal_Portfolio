@@ -95,7 +95,7 @@ function MiniProjects() {
         
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '60px' }}>
           <div>
-            <Link to="/#projects" state={{ scrollTo: 'projects' }} className="section-tag" style={{ margin: '0 0 16px 0', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+            <Link to="/" state={{ scrollTo: 'projects' }} className="section-tag" style={{ margin: '0 0 16px 0', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
               ← Back to Projects
             </Link>
             <h1 className="section-title" style={{ margin: '0' }}>More <span className="hl">Projects</span></h1>

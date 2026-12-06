@@ -31,6 +31,9 @@ function Home({ showToast }) {
         const y = el.getBoundingClientRect().top + window.scrollY - 80;
         window.scrollTo({ top: y, behavior: 'smooth' });
       }
+      if (hash) {
+        window.history.replaceState(null, '', '/');
+      }
     }, 80);
     return () => clearTimeout(timer);
   }, [hash, state]);
