@@ -51,6 +51,12 @@ const FALLBACK_PROJECTS = [
     imageUrl: '/IndiaHomes Real Estate Marketplace.png',
     ctaLabel: 'Live Demo ↗',
     category: 'angular',
+    features: [
+      'JWT auth + Google OAuth login',
+      'Multi-image property uploads (Multer)',
+      'Dynamic multi-parameter property search',
+      'Transactional emails via Nodemailer',
+    ],
   },
   {
     _id: '2',
@@ -63,6 +69,12 @@ const FALLBACK_PROJECTS = [
     imageUrl: '/UrbanNest.png',
     ctaLabel: 'Live Demo ↗',
     category: 'angular',
+    features: [
+      'Real-time 1-to-1 chat via Socket.IO',
+      'Live typing indicators & instant alerts',
+      'Multi-role JWT & RBAC (Admin/Agent/User)',
+      'Dual-MongoDB auth & app architecture',
+    ],
   },
   {
     _id: '3',
@@ -75,8 +87,25 @@ const FALLBACK_PROJECTS = [
     imageUrl: '/AI Powered Interview Platform.png',
     ctaLabel: 'Live Demo ↗',
     category: 'react',
+    features: [
+      'AI mock interviews with real-time feedback',
+      'Resume analysis with ATS-style scoring',
+      'JWT auth with protected routes',
+      'Personalized improvement report',
+    ],
   },
 ];
+
+function getProjectFeatures(project) {
+  if (Array.isArray(project.features) && project.features.length > 0) {
+    return project.features;
+  }
+  const t = (project.title || '').toLowerCase();
+  if (t.includes('interview')) return FALLBACK_PROJECTS[2].features;
+  if (t.includes('indiahomes') || t.includes('indiahouse')) return FALLBACK_PROJECTS[0].features;
+  if (t.includes('urbannest')) return FALLBACK_PROJECTS[1].features;
+  return [];
+}
 
 const FILTERS = [
   { label: 'All', value: 'all' },
@@ -129,6 +158,28 @@ function ProjectCard({ project, index }) {
           <div className="project-body">
             <h3 className="project-title">{project.title}</h3>
             <p className="project-desc">{project.description}</p>
+            {getProjectFeatures(project).length > 0 && (
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: '0 0 14px 0',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '5px',
+                  fontSize: '12.5px',
+                  color: 'var(--text-muted)',
+                  lineHeight: 1.4,
+                }}
+              >
+                {getProjectFeatures(project).map((feat, idx) => (
+                  <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '7px' }}>
+                    <span style={{ color: 'var(--accent3, #43e8b8)', fontWeight: 700, flexShrink: 0 }}>✓</span>
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="project-stack">
               {project.stack.map((tech, i) => (
                 <TechIcon name={tech} key={i} />
