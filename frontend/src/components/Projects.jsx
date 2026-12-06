@@ -107,7 +107,13 @@ function ProjectCard({ project, index }) {
           <div className="project-img-bg" style={{ background: project.gradient || '#1a1f35' }} />
           {project.imageUrl && (
             <img
-              src={project.imageUrl.startsWith('http') || project.imageUrl.startsWith('/') ? project.imageUrl : `${BASE_URL}${project.imageUrl}`}
+              src={
+                project.imageUrl.startsWith('/uploads/')
+                  ? `${BASE_URL}${project.imageUrl}`
+                  : project.imageUrl.startsWith('http') || project.imageUrl.startsWith('/')
+                    ? project.imageUrl
+                    : `${BASE_URL}${project.imageUrl}`
+              }
               alt={project.title}
               className="uploaded-project-img"
               loading="lazy"
