@@ -65,7 +65,7 @@ function Hero() {
 
   const stats = [
     { label: 'Projects Built', value: '2+' },
-    { label: 'Stack', value: 'MERN+MEAN' },
+    { label: 'Stack', value: 'MERN\n+\nMEAN' },
     { label: 'Status', value: 'Open' },
     { label: 'Coffee / Day', value: '∞' },
   ];
