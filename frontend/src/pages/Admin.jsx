@@ -7,6 +7,9 @@ import BackgroundCanvas from '../components/BackgroundCanvas';
 function Admin({ showToast }) {
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
   const [password, setPassword] = useState('');
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpToken, setOtpToken] = useState('');
+  const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('messages'); // 'messages' | 'projects'
   
@@ -41,13 +44,40 @@ function Admin({ showToast }) {
     setLoading(true);
     try {
       const res = await axios.post(`${API_URL}/auth/login`, { password });
-      if (res.data.success && res.data.token) {
+      if (res.data.success && res.data.requiresOtp && res.data.otpToken) {
+        setOtpToken(res.data.otpToken);
+        setOtpStep(true);
+        setOtp('');
+        showToast(res.data.message || 'OTP sent to your email!', 'success');
+      } else if (res.data.success && res.data.token) {
         setToken(res.data.token);
         localStorage.setItem('adminToken', res.data.token);
         showToast('Login successful!', 'success');
       }
     } catch (err) {
       const errorMsg = err.response?.data?.message || 'Login failed';
+      showToast(errorMsg, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await axios.post(`${API_URL}/auth/verify-otp`, { otpToken, otp });
+      if (res.data.success && res.data.token) {
+        setToken(res.data.token);
+        localStorage.setItem('adminToken', res.data.token);
+        setOtpStep(false);
+        setOtpToken('');
+        setOtp('');
+        setPassword('');
+        showToast('Login successful!', 'success');
+      }
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || 'OTP verification failed';
       showToast(errorMsg, 'error');
     } finally {
       setLoading(false);
@@ -195,28 +225,72 @@ function Admin({ showToast }) {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
         <BackgroundCanvas />
         <div className="contact-inner" style={{ width: '100%', maxWidth: '400px', zIndex: 10 }}>
-          <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: '24px', marginBottom: '24px', textAlign: 'center' }}>Admin Login</h2>
-          <form className="contact-form" onSubmit={handleLogin} style={{ marginTop: '0' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="admin-password">Secure Password</label>
-              <input
-                type="password"
-                id="admin-password"
-                className="form-input"
-                placeholder="Enter admin password..."
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <button
-              type="submit"
-              className="btn-primary contact-submit"
-              disabled={loading || !password}
-            >
-              {loading ? 'Authenticating...' : 'Secure Login →'}
-            </button>
-          </form>
+          <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: '24px', marginBottom: '24px', textAlign: 'center' }}>
+            {otpStep ? 'Verify Email OTP' : 'Admin Login'}
+          </h2>
+          {!otpStep ? (
+            <form className="contact-form" onSubmit={handleLogin} style={{ marginTop: '0' }}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="admin-password">Secure Password</label>
+                <input
+                  type="password"
+                  id="admin-password"
+                  className="form-input"
+                  placeholder="Enter admin password..."
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-primary contact-submit"
+                disabled={loading || !password}
+              >
+                {loading ? 'Sending OTP...' : 'Continue with OTP →'}
+              </button>
+            </form>
+          ) : (
+            <form className="contact-form" onSubmit={handleVerifyOtp} style={{ marginTop: '0' }}>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', textAlign: 'center' }}>
+                Enter the 6-digit OTP sent to your registered admin email.
+              </p>
+              <div className="form-group">
+                <label className="form-label" htmlFor="admin-otp">6-Digit OTP</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  id="admin-otp"
+                  className="form-input"
+                  placeholder="Enter 6-digit OTP..."
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  style={{ textAlign: 'center', letterSpacing: '6px', fontSize: '18px' }}
+                  autoFocus
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-primary contact-submit"
+                disabled={loading || otp.length !== 6}
+              >
+                {loading ? 'Verifying...' : 'Verify & Login →'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpStep(false);
+                  setOtpToken('');
+                  setOtp('');
+                }}
+                className="btn-sm outline"
+                style={{ width: '100%', marginTop: '12px' }}
+              >
+                ← Back to Password
+              </button>
+            </form>
+          )}
           <a href="/" style={{ display: 'block', textAlign: 'center', marginTop: '24px', color: 'var(--text-muted)', fontSize: '13px', textDecoration: 'none' }}>
             ← Back to Portfolio
           </a>
