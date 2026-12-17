@@ -26,6 +26,14 @@ function Admin({ showToast }) {
     title: '', description: '', gradient: '', stack: '', liveUrl: '', githubUrl: '', order: 0
   });
 
+  // Add/Edit Mini Project Form State
+  const [showMiniForm, setShowMiniForm] = useState(false);
+  const [editingMiniIndex, setEditingMiniIndex] = useState(null);
+  const [miniImageFile, setMiniImageFile] = useState(null);
+  const [miniForm, setMiniForm] = useState({
+    title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
+  });
+
   useEffect(() => {
     if (token) {
       fetchData();
@@ -177,6 +185,96 @@ function Admin({ showToast }) {
     } catch (err) {
       showToast('Failed to delete project', 'error');
     }
+  };
+
+  const resetMiniForm = () => {
+    setShowMiniForm(false);
+    setEditingMiniIndex(null);
+    setMiniImageFile(null);
+    setMiniForm({
+      title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
+    });
+  };
+
+  const startEditingMini = (mp, index) => {
+    setEditingMiniIndex(index);
+    setMiniImageFile(null);
+    setMiniForm({
+      title: mp.title || '',
+      desc: mp.desc || '',
+      bgGradient: mp.bgGradient || 'linear-gradient(135deg, #1f1c2c, #928DAB)',
+      tags: Array.isArray(mp.tags) ? mp.tags.join(', ') : '',
+      liveUrl: mp.liveUrl || '',
+      githubUrl: mp.githubUrl || '',
+      imageUrl: mp.imageUrl || '',
+      order: mp.order || 0,
+    });
+    setShowMiniForm(true);
+  };
+
+  const saveMiniProjectsList = async (updatedList, fileIndex = null, file = null, successMsg = 'Mini projects updated!') => {
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append('miniProjects', JSON.stringify(updatedList));
+      if (file && fileIndex !== null) {
+        formData.append(`miniProjectImage_${fileIndex}`, file);
+      }
+      const res = await axios.put(`${API_URL}/settings`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      if (res.data.success) {
+        setSettings(res.data.data);
+        showToast(successMsg, 'success');
+        return true;
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to save mini project', 'error');
+    } finally {
+      setLoading(false);
+    }
+    return false;
+  };
+
+  const handleSaveMiniProject = async (e) => {
+    e.preventDefault();
+    const current = [...(settings?.miniProjects || [])];
+    const item = {
+      title: miniForm.title.trim(),
+      desc: miniForm.desc.trim(),
+      bgGradient: miniForm.bgGradient.trim() || 'linear-gradient(135deg, #1f1c2c, #928DAB)',
+      tags: miniForm.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      liveUrl: miniForm.liveUrl.trim(),
+      githubUrl: miniForm.githubUrl.trim(),
+      imageUrl: miniForm.imageUrl || '',
+      order: Number(miniForm.order) || 0,
+    };
+
+    let targetIndex;
+    if (editingMiniIndex !== null) {
+      targetIndex = editingMiniIndex;
+      current[editingMiniIndex] = { ...current[editingMiniIndex], ...item };
+    } else {
+      targetIndex = current.length;
+      current.push(item);
+    }
+
+    const ok = await saveMiniProjectsList(
+      current,
+      targetIndex,
+      miniImageFile,
+      editingMiniIndex !== null ? 'Mini project updated!' : 'Mini project added!'
+    );
+    if (ok) resetMiniForm();
+  };
+
+  const deleteMiniProject = async (index) => {
+    if (!window.confirm('Are you sure you want to delete this mini project?')) return;
+    const updated = (settings?.miniProjects || []).filter((_, idx) => idx !== index);
+    await saveMiniProjectsList(updated, null, null, 'Mini project deleted');
   };
 
   const fetchData = async () => {
@@ -595,6 +693,149 @@ function Admin({ showToast }) {
             </div>
           )}
         </div>
+
+        {activeTab === 'projects' && (
+          <div className="contact-inner" style={{ maxWidth: '100%', padding: '32px', marginTop: '28px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ fontSize: '20px', fontFamily: "'Syne', sans-serif" }}>
+                  Manage Mini Projects {settings?.miniProjects?.length ? `(${settings.miniProjects.length})` : ''}
+                </h3>
+                <button
+                  onClick={() => (showMiniForm ? resetMiniForm() : setShowMiniForm(true))}
+                  className="btn-primary contact-submit"
+                  style={{ margin: 0, padding: '8px 16px', fontSize: '13px' }}
+                >
+                  {showMiniForm ? 'Cancel' : '+ Add Mini Project'}
+                </button>
+              </div>
+
+              {showMiniForm && (
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '24px', borderRadius: '16px', border: '1px solid rgba(108,99,255,0.3)', marginBottom: '16px' }}>
+                  <h4 style={{ marginBottom: '16px', color: 'var(--accent)' }}>
+                    {editingMiniIndex !== null ? 'Edit Mini Project' : 'Create New Mini Project'}
+                  </h4>
+                  <form className="contact-form" style={{ marginTop: 0 }} onSubmit={handleSaveMiniProject}>
+                    <div className="contact-row">
+                      <div className="form-group">
+                        <label className="form-label">Title</label>
+                        <input className="form-input" required value={miniForm.title} onChange={e => setMiniForm({ ...miniForm, title: e.target.value })} placeholder="e.g. Weather App" />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Order (0 = first)</label>
+                        <input className="form-input" type="number" required value={miniForm.order} onChange={e => setMiniForm({ ...miniForm, order: e.target.value })} />
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Description</label>
+                      <textarea className="form-textarea" style={{ height: '80px' }} required value={miniForm.desc} onChange={e => setMiniForm({ ...miniForm, desc: e.target.value })} placeholder="Describe the mini project..." />
+                    </div>
+
+                    <div className="contact-row">
+                      <div className="form-group" style={{ flex: '1' }}>
+                        <label className="form-label">Project Image</label>
+                        {(miniImageFile || miniForm.imageUrl) && (
+                          <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                            <img
+                              src={miniImageFile ? URL.createObjectURL(miniImageFile) : (miniForm.imageUrl.startsWith('/uploads/') ? `${API_URL.replace('/api', '')}${miniForm.imageUrl}` : miniForm.imageUrl)}
+                              alt="Mini project preview"
+                              style={{ width: '120px', height: '80px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(108,99,255,0.4)' }}
+                            />
+                            <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
+                              {miniImageFile ? 'New Image Preview (Unsaved)' : 'Current Project Image'}
+                            </div>
+                          </div>
+                        )}
+                        <input className="form-input" type="file" accept="image/*" onChange={e => setMiniImageFile(e.target.files[0])} style={{ padding: '12px' }} />
+                      </div>
+                    </div>
+
+                    <div className="contact-row">
+                      <div className="form-group">
+                        <label className="form-label">Background Gradient (CSS)</label>
+                        <input className="form-input" value={miniForm.bgGradient} onChange={e => setMiniForm({ ...miniForm, bgGradient: e.target.value })} placeholder="linear-gradient(...)" />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Tags (comma-separated)</label>
+                        <input className="form-input" value={miniForm.tags} onChange={e => setMiniForm({ ...miniForm, tags: e.target.value })} placeholder="HTML5, CSS3, JavaScript" />
+                      </div>
+                    </div>
+
+                    <div className="contact-row">
+                      <div className="form-group">
+                        <label className="form-label">Live URL</label>
+                        <input className="form-input" type="url" value={miniForm.liveUrl} onChange={e => setMiniForm({ ...miniForm, liveUrl: e.target.value })} placeholder="https://..." />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">GitHub URL</label>
+                        <input className="form-input" type="url" value={miniForm.githubUrl} onChange={e => setMiniForm({ ...miniForm, githubUrl: e.target.value })} placeholder="https://github.com/..." />
+                      </div>
+                    </div>
+
+                    <button type="submit" className="btn-primary contact-submit" disabled={loading}>
+                      {loading ? 'Saving...' : 'Save Mini Project'}
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+                  <thead style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                    <tr>
+                      <th style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>Order</th>
+                      <th style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>Title</th>
+                      <th style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>Tags</th>
+                      <th style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>Links</th>
+                      <th style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px', textAlign: 'right' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(settings?.miniProjects || []).map((mp, idx) => (
+                      <tr key={mp._id || idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <td style={{ padding: '16px', fontSize: '14px' }}>{mp.order || 0}</td>
+                        <td style={{ padding: '16px', fontSize: '14px', fontWeight: '500' }}>{mp.title}</td>
+                        <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                          {(mp.tags || []).slice(0, 3).join(', ')}{(mp.tags || []).length > 3 ? '...' : ''}
+                        </td>
+                        <td style={{ padding: '16px', fontSize: '13px' }}>
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            {mp.liveUrl && <a href={mp.liveUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--accent3)', textDecoration: 'none' }}>Live</a>}
+                            {mp.githubUrl && <a href={mp.githubUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--text)', textDecoration: 'none' }}>GitHub</a>}
+                          </div>
+                        </td>
+                        <td style={{ padding: '16px', fontSize: '13px', textAlign: 'right' }}>
+                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                            <button
+                              onClick={() => startEditingMini(mp, idx)}
+                              style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', padding: '4px 12px', color: 'var(--text)', borderRadius: '4px', cursor: 'pointer' }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => deleteMiniProject(idx)}
+                              style={{ background: 'transparent', border: '1px solid rgba(255,80,80,0.4)', padding: '4px 12px', color: '#ff5050', borderRadius: '4px', cursor: 'pointer' }}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {(!settings?.miniProjects || settings.miniProjects.length === 0) && (
+                      <tr>
+                        <td colSpan={5} style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
+                          No mini projects yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

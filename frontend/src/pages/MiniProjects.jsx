@@ -118,7 +118,18 @@ function MiniProjects() {
                   <div className="project-card-front">
                     <div className="project-img-bg" style={{ background: mp.bgGradient || 'linear-gradient(135deg, rgba(108,99,255,0.15) 0%, rgba(67,232,184,0.08) 100%)' }}></div>
                     {mp.imageUrl ? (
-                      <img src={mp.imageUrl.startsWith('http') || mp.imageUrl.startsWith('/') ? mp.imageUrl : `${API_URL.replace('/api', '')}${mp.imageUrl}`} alt={mp.title} className="uploaded-project-img" loading="lazy" />
+                      <img
+                        src={
+                          mp.imageUrl.startsWith('/uploads/')
+                            ? `${API_URL.replace('/api', '')}${mp.imageUrl}`
+                            : mp.imageUrl.startsWith('http') || mp.imageUrl.startsWith('/')
+                              ? mp.imageUrl
+                              : `${API_URL.replace('/api', '')}${mp.imageUrl}`
+                        }
+                        alt={mp.title}
+                        className="uploaded-project-img"
+                        loading="lazy"
+                      />
                     ) : (
                       <div className="project-img-icon" style={{ zIndex: 1, fontSize: '56px', filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.4))' }}>
                         {mp.icon || '🧪'}
