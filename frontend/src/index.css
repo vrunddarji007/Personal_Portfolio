@@ -1211,7 +1211,43 @@ a:hover .project-card {
   white-space: nowrap;
   margin-left: 0;
   transform: translateX(-6px);
-  transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.35s ease;
+  transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.s ease;
+}
+
+.contact-social-pill:hover,
+.contact-social-pill:focus-visible {
+  padding: 12px 18px;
+}
+
+.contact-social-pill:hover .contact-social-label,
+.contact-social-pill:focus-visible .contact-social-label {
+  max-width: 240px;
+  opacity: 1;
+  transform: translateX(0);
+  margin-left: 8px;
+}
+
+.contact-social-pill {
+  gap: 0;
+  padding: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: padding 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.contact-social-pill svg {
+  flex-shrink: 0;
+}
+
+.contact-social-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  margin-left: 0;
+  transform: translateX(-8px);
+  transition: max-width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease 0.08s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .contact-social-pill:hover,
