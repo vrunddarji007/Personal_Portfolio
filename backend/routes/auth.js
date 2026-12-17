@@ -27,6 +27,54 @@ function getMailTransporter() {
   });
 }
 
+async function sendOtpEmail({ to, otp }) {
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #0d0f1a; color: #e8eaf0; padding: 28px; border-radius: 12px; border: 1px solid rgba(108,99,255,0.3);">
+      <h2 style="color: #6c63ff; margin-top: 0;">Admin Panel Verification</h2>
+      <p style="color: #9ca3af; font-size: 14px;">Use this one-time password to complete your admin login. It expires in <strong>5 minutes</strong>.</p>
+      <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 16px; margin: 20px 0; background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.35); border-radius: 8px; color: #ffffff;">
+        ${otp}
+      </div>
+      <p style="color: #6b7280; font-size: 12px; margin-bottom: 0;">If you did not attempt to log in, please change your admin password immediately.</p>
+    </div>
+  `;
+
+  // 1. Prefer HTTPS email API (Resend) — works on Render free tier where SMTP ports are blocked
+  if (process.env.RESEND_API_KEY) {
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'Portfolio Admin <onboarding@resend.dev>',
+        to: [to],
+        subject: `[Admin Login OTP] ${otp}`,
+        html,
+      }),
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error(`Resend API error (${resp.status}): ${errText}`);
+    }
+    return;
+  }
+
+  // 2. Fallback to Gmail SMTP (works locally)
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    throw new Error('MAIL_NOT_CONFIGURED');
+  }
+
+  await transporter.sendMail({
+    from: `"Portfolio Admin Security" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: `[Admin Login OTP] ${otp}`,
+    html,
+  });
+}
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
@@ -79,9 +127,8 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid credentials.' });
     }
 
-    const transporter = getMailTransporter();
-    if (!transporter) {
-      console.error('EMAIL_USER or EMAIL_PASS is not configured for Admin OTP.');
+    if (!process.env.RESEND_API_KEY && !getMailTransporter()) {
+      console.error('RESEND_API_KEY or EMAIL_USER/EMAIL_PASS is not configured for Admin OTP.');
       return res.status(500).json({ success: false, message: 'OTP email service is not configured on the server.' });
     }
 
@@ -96,21 +143,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       attempts: 0,
     });
 
-    await transporter.sendMail({
-      from: `"Portfolio Admin Security" <${process.env.EMAIL_USER}>`,
-      to: ADMIN_EMAIL,
-      subject: `[Admin Login OTP] ${otp}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #0d0f1a; color: #e8eaf0; padding: 28px; border-radius: 12px; border: 1px solid rgba(108,99,255,0.3);">
-          <h2 style="color: #6c63ff; margin-top: 0;">Admin Panel Verification</h2>
-          <p style="color: #9ca3af; font-size: 14px;">Use this one-time password to complete your admin login. It expires in <strong>5 minutes</strong>.</p>
-          <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 16px; margin: 20px 0; background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.35); border-radius: 8px; color: #ffffff;">
-            ${otp}
-          </div>
-          <p style="color: #6b7280; font-size: 12px; margin-bottom: 0;">If you did not attempt to log in, please change your admin password immediately.</p>
-        </div>
-      `,
-    });
+    await sendOtpEmail({ to: ADMIN_EMAIL, otp });
 
     const otpToken = jwt.sign(
       { purpose: 'admin-otp', challengeId },
