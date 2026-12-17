@@ -44,7 +44,7 @@ function Admin({ showToast }) {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post(`${API_URL}/auth/login`, { password });
+      const res = await axios.post(`${API_URL}/auth/login`, { password }, { timeout: 20000 });
       if (res.data.success && res.data.requiresOtp && res.data.otpToken) {
         setOtpToken(res.data.otpToken);
         setOtpStep(true);
