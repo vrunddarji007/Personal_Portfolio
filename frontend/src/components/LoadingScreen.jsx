@@ -403,7 +403,7 @@ export default function LoadingScreen({ onDone }) {
             </motion.div>
           </div>
 
-          {/* 1 -> 100% Digital Readout + Glowing Progress Bar */}
+          {/* Status text + centered 1 -> 100% digital readout */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -415,66 +415,35 @@ export default function LoadingScreen({ onDone }) {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '10px',
-              width: 'min(260px, 72vw)',
+              gap: '8px',
+              textAlign: 'center',
+              fontFamily: '"DM Sans", sans-serif',
             }}
           >
-            <div
+            <span
               style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                width: '100%',
-                fontFamily: '"DM Sans", sans-serif',
+                fontSize: '11px',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0.45)',
               }}
             >
-              <span
-                style={{
-                  fontSize: '11px',
-                  letterSpacing: '0.16em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.45)',
-                }}
-              >
-                {statusText}
-              </span>
-              <span
-                style={{
-                  fontFamily: '"Syne", sans-serif',
-                  fontSize: '22px',
-                  fontWeight: 700,
-                  fontVariantNumeric: 'tabular-nums',
-                  background: 'linear-gradient(135deg, #ffffff 0%, #a78bfa 55%, #43e8b8 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  filter: 'drop-shadow(0 0 12px rgba(108,99,255,0.4))',
-                }}
-              >
-                {progress}%
-              </span>
-            </div>
-
-            {/* Thin neon bar */}
-            <div
+              {statusText}
+            </span>
+            <span
               style={{
-                width: '100%',
-                height: '3px',
-                borderRadius: '999px',
-                background: 'rgba(255,255,255,0.08)',
-                overflow: 'hidden',
-                position: 'relative',
+                fontFamily: '"Syne", sans-serif',
+                fontSize: '26px',
+                fontWeight: 700,
+                fontVariantNumeric: 'tabular-nums',
+                background: 'linear-gradient(135deg, #ffffff 0%, #a78bfa 55%, #43e8b8 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                filter: 'drop-shadow(0 0 12px rgba(108,99,255,0.4))',
               }}
             >
-              <div
-                style={{
-                  width: `${progress}%`,
-                  height: '100%',
-                  borderRadius: '999px',
-                  background: 'linear-gradient(90deg, #6c63ff 0%, #a78bfa 55%, #43e8b8 100%)',
-                  boxShadow: '0 0 12px rgba(67,232,184,0.7)',
-                }}
-              />
-            </div>
+              {progress}%
+            </span>
           </motion.div>
         </motion.div>
       )}
