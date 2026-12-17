@@ -4,6 +4,59 @@ import { API_URL } from '../config';
 import { IconMail, IconDatabase, IconRocket } from '../components/Icons';
 import BackgroundCanvas from '../components/BackgroundCanvas';
 
+function getDefaultFeatures(title = '') {
+  const t = title.toLowerCase();
+  if (t.includes('interview')) {
+    return [
+      'AI mock interviews with real-time feedback',
+      'Resume analysis with ATS-style scoring',
+      'JWT auth with protected routes',
+      'Personalized improvement report',
+    ];
+  }
+  if (t.includes('indiahomes') || t.includes('indiahouse')) {
+    return [
+      'JWT auth + Google OAuth login',
+      'Multi-image property uploads (Multer)',
+      'Dynamic multi-parameter property search',
+      'Transactional emails via Nodemailer',
+    ];
+  }
+  if (t.includes('urbannest')) {
+    return [
+      'Real-time 1-to-1 chat via Socket.IO',
+      'Live typing indicators & instant alerts',
+      'Multi-role JWT & RBAC (Admin/Agent/User)',
+      'Dual-MongoDB auth & app architecture',
+    ];
+  }
+  if (t.includes('e-commerce') || t.includes('ecommerce')) {
+    return [
+      'Responsive product showcase & grid layout',
+      'Category navigation & interactive UI',
+      'Clean modern CSS3 styling & hover states',
+      'Mobile-friendly layout across screen sizes',
+    ];
+  }
+  if (t.includes('temperature')) {
+    return [
+      'Instant Celsius, Fahrenheit & Kelvin conversion',
+      'Real-time dynamic UI updates on input',
+      'Input validation & clear reset controls',
+      'Lightweight, zero-dependency Vanilla JS',
+    ];
+  }
+  if (t.includes('mack') || t.includes('ev')) {
+    return [
+      'Sleek EV conversion landing page UI',
+      'Performance & sustainability highlight sections',
+      'Custom CSS3 animations & responsive design',
+      'Clean typography & call-to-action layout',
+    ];
+  }
+  return [];
+}
+
 function Admin({ showToast }) {
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
   const [password, setPassword] = useState('');
@@ -167,10 +220,13 @@ function Admin({ showToast }) {
   const startEditing = (project) => {
     setEditingProjectId(project._id);
     setImageFile(null);
+    const existingFeatures = Array.isArray(project.features) && project.features.length > 0
+      ? project.features
+      : getDefaultFeatures(project.title);
     setNewProject({
       ...project,
       stack: project.stack.join(', '),
-      features: Array.isArray(project.features) ? project.features.join('\n') : '',
+      features: existingFeatures.join('\n'),
       liveUrl: project.liveUrl || '',
       githubUrl: project.githubUrl || '',
     });
@@ -211,12 +267,15 @@ function Admin({ showToast }) {
   const startEditingMini = (mp, index) => {
     setEditingMiniIndex(index);
     setMiniImageFile(null);
+    const existingFeatures = Array.isArray(mp.features) && mp.features.length > 0
+      ? mp.features
+      : getDefaultFeatures(mp.title);
     setMiniForm({
       title: mp.title || '',
       desc: mp.desc || '',
       bgGradient: mp.bgGradient || 'linear-gradient(135deg, #1f1c2c, #928DAB)',
       tags: Array.isArray(mp.tags) ? mp.tags.join(', ') : '',
-      features: Array.isArray(mp.features) ? mp.features.join('\n') : '',
+      features: existingFeatures.join('\n'),
       liveUrl: mp.liveUrl || '',
       githubUrl: mp.githubUrl || '',
       imageUrl: mp.imageUrl || '',
@@ -317,7 +376,31 @@ function Admin({ showToast }) {
         setProjects(res.data.data);
         showToast('Project order updated!', 'success');
       }
-    } catch {
+    } catch (err) {
+      if (err.response?.status === 404) {
+        try {
+          await Promise.all(
+            withOrder.map((p) => {
+              const fd = new FormData();
+              fd.append('title', p.title);
+              fd.append('description', p.description);
+              fd.append('gradient', p.gradient);
+              fd.append('stack', Array.isArray(p.stack) ? p.stack.join(', ') : p.stack);
+              fd.append('features', JSON.stringify(p.features || []));
+              fd.append('order', p.order);
+              if (p.liveUrl) fd.append('liveUrl', p.liveUrl);
+              if (p.githubUrl) fd.append('githubUrl', p.githubUrl);
+              return axios.put(`${API_URL}/projects/${p._id}`, fd, {
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' },
+              });
+            })
+          );
+          showToast('Project order updated!', 'success');
+          return;
+        } catch {
+          // fall through to revert
+        }
+      }
       setProjects(prev);
       showToast('Failed to update project order', 'error');
     }
@@ -645,7 +728,17 @@ function Admin({ showToast }) {
                         <label className="form-label">Project Image</label>
                         {(imageFile || newProject.imageUrl) && (
                           <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                            <img src={imageFile ? URL.createObjectURL(imageFile) : (newProject.imageUrl.startsWith('http') ? newProject.imageUrl : `${API_URL.replace('/api', '')}${newProject.imageUrl}`)} alt="Project preview" style={{ width: '120px', height: '80px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(108,99,255,0.4)' }} />
+                            <img
+                              src={
+                                imageFile
+                                  ? URL.createObjectURL(imageFile)
+                                  : newProject.imageUrl.startsWith('/uploads/')
+                                    ? `${API_URL.replace('/api', '')}${newProject.imageUrl}`
+                                    : newProject.imageUrl
+                              }
+                              alt="Project preview"
+                              style={{ width: '120px', height: '80px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(108,99,255,0.4)' }}
+                            />
                             <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{imageFile ? 'New Image Preview (Unsaved)' : 'Current Project Image'}</div>
                           </div>
                         )}
