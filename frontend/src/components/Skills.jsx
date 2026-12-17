@@ -153,8 +153,14 @@ function Skills() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       >
         {TECH_PILLS.map(({ Icon, label }, i) => (
-          <div className="tech-pill" key={i} title={label}>
-            <Icon size={18} /> {label}
+          <div
+            className="tech-pill"
+            key={i}
+            title={label}
+            aria-label={label}
+            style={{ padding: '12px', borderRadius: '999px', gap: 0 }}
+          >
+            <Icon size={22} />
           </div>
         ))}
       </motion.div>
