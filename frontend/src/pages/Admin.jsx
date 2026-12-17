@@ -34,6 +34,12 @@ function Admin({ showToast }) {
     title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
   });
 
+  // Drag & Drop Reorder State
+  const [dragProjectIdx, setDragProjectIdx] = useState(null);
+  const [dragOverProjectIdx, setDragOverProjectIdx] = useState(null);
+  const [dragMiniIdx, setDragMiniIdx] = useState(null);
+  const [dragOverMiniIdx, setDragOverMiniIdx] = useState(null);
+
   useEffect(() => {
     if (token) {
       fetchData();
@@ -275,6 +281,54 @@ function Admin({ showToast }) {
     if (!window.confirm('Are you sure you want to delete this mini project?')) return;
     const updated = (settings?.miniProjects || []).filter((_, idx) => idx !== index);
     await saveMiniProjectsList(updated, null, null, 'Mini project deleted');
+  };
+
+  const handleProjectDrop = async (dropIdx) => {
+    if (dragProjectIdx === null || dragProjectIdx === dropIdx) {
+      setDragProjectIdx(null);
+      setDragOverProjectIdx(null);
+      return;
+    }
+    const prev = [...projects];
+    const reordered = [...projects];
+    const [moved] = reordered.splice(dragProjectIdx, 1);
+    reordered.splice(dropIdx, 0, moved);
+    const withOrder = reordered.map((p, idx) => ({ ...p, order: idx }));
+
+    setProjects(withOrder);
+    setDragProjectIdx(null);
+    setDragOverProjectIdx(null);
+
+    try {
+      const res = await axios.patch(
+        `${API_URL}/projects/reorder`,
+        { orderedIds: withOrder.map((p) => p._id) },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.data.success) {
+        setProjects(res.data.data);
+        showToast('Project order updated!', 'success');
+      }
+    } catch {
+      setProjects(prev);
+      showToast('Failed to update project order', 'error');
+    }
+  };
+
+  const handleMiniDrop = async (dropIdx) => {
+    if (dragMiniIdx === null || dragMiniIdx === dropIdx) {
+      setDragMiniIdx(null);
+      setDragOverMiniIdx(null);
+      return;
+    }
+    const list = [...(settings?.miniProjects || [])];
+    const [moved] = list.splice(dragMiniIdx, 1);
+    list.splice(dropIdx, 0, moved);
+    const withOrder = list.map((mp, idx) => ({ ...mp, order: idx }));
+
+    setDragMiniIdx(null);
+    setDragOverMiniIdx(null);
+    await saveMiniProjectsList(withOrder, null, null, 'Mini project order updated!');
   };
 
   const fetchData = async () => {
@@ -656,9 +710,35 @@ function Admin({ showToast }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {projects.map(p => (
-                      <tr key={p._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                        <td style={{ padding: '16px', fontSize: '14px' }}>{p.order}</td>
+                    {projects.map((p, idx) => (
+                      <tr
+                        key={p._id}
+                        draggable
+                        onDragStart={() => setDragProjectIdx(idx)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (dragOverProjectIdx !== idx) setDragOverProjectIdx(idx);
+                        }}
+                        onDrop={() => handleProjectDrop(idx)}
+                        onDragEnd={() => {
+                          setDragProjectIdx(null);
+                          setDragOverProjectIdx(null);
+                        }}
+                        style={{
+                          borderBottom: '1px solid rgba(255,255,255,0.05)',
+                          cursor: 'grab',
+                          background: dragOverProjectIdx === idx && dragProjectIdx !== idx
+                            ? 'rgba(108, 99, 255, 0.14)'
+                            : dragProjectIdx === idx
+                              ? 'rgba(255, 255, 255, 0.04)'
+                              : 'transparent',
+                          transition: 'background 0.15s ease',
+                        }}
+                      >
+                        <td style={{ padding: '16px', fontSize: '14px', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'var(--text-muted)', marginRight: '10px', userSelect: 'none' }} title="Drag to reorder">⋮⋮</span>
+                          {p.order}
+                        </td>
                         <td style={{ padding: '16px', fontSize: '14px', fontWeight: '500' }}>{p.title}</td>
                         <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-muted)' }}>
                           {p.stack.slice(0, 3).join(', ')}{p.stack.length > 3 ? '...' : ''}
@@ -793,8 +873,34 @@ function Admin({ showToast }) {
                   </thead>
                   <tbody>
                     {(settings?.miniProjects || []).map((mp, idx) => (
-                      <tr key={mp._id || idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                        <td style={{ padding: '16px', fontSize: '14px' }}>{mp.order || 0}</td>
+                      <tr
+                        key={mp._id || idx}
+                        draggable
+                        onDragStart={() => setDragMiniIdx(idx)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (dragOverMiniIdx !== idx) setDragOverMiniIdx(idx);
+                        }}
+                        onDrop={() => handleMiniDrop(idx)}
+                        onDragEnd={() => {
+                          setDragMiniIdx(null);
+                          setDragOverMiniIdx(null);
+                        }}
+                        style={{
+                          borderBottom: '1px solid rgba(255,255,255,0.05)',
+                          cursor: 'grab',
+                          background: dragOverMiniIdx === idx && dragMiniIdx !== idx
+                            ? 'rgba(108, 99, 255, 0.14)'
+                            : dragMiniIdx === idx
+                              ? 'rgba(255, 255, 255, 0.04)'
+                              : 'transparent',
+                          transition: 'background 0.15s ease',
+                        }}
+                      >
+                        <td style={{ padding: '16px', fontSize: '14px', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'var(--text-muted)', marginRight: '10px', userSelect: 'none' }} title="Drag to reorder">⋮⋮</span>
+                          {mp.order || 0}
+                        </td>
                         <td style={{ padding: '16px', fontSize: '14px', fontWeight: '500' }}>{mp.title}</td>
                         <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-muted)' }}>
                           {(mp.tags || []).slice(0, 3).join(', ')}{(mp.tags || []).length > 3 ? '...' : ''}

@@ -87,6 +87,30 @@ router.post('/',
   }
 );
 
+// PATCH /api/projects/reorder — update order for all projects in one call
+router.patch('/reorder', adminAuth, async (req, res) => {
+  try {
+    const { orderedIds } = req.body;
+    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'orderedIds array is required.' });
+    }
+
+    const ops = orderedIds.map((id, index) => ({
+      updateOne: {
+        filter: { _id: id },
+        update: { $set: { order: index } },
+      },
+    }));
+
+    await Project.bulkWrite(ops);
+    const projects = await Project.find().sort({ order: 1 });
+    res.json({ success: true, data: projects });
+  } catch (error) {
+    console.error('Reorder projects error:', error);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+});
+
 // PUT /api/projects/:id — update a project
 router.put('/:id',
   adminAuth,
