@@ -146,17 +146,17 @@ function Contact({ showToast }) {
 
         {/* Socials & contact info */}
         <div className="contact-socials">
-          <a href="mailto:vrunddarji2005@gmail.com" className="tech-pill" aria-label="Send email to Vrund">
-            <MailIcon /> vrunddarji2005@gmail.com
+          <a href="mailto:vrunddarji2005@gmail.com" className="tech-pill contact-social-pill" aria-label="Send email to Vrund">
+            <MailIcon /> <span className="contact-social-label">vrunddarji2005@gmail.com</span>
           </a>
-          <a href="tel:+916354252455" className="tech-pill" aria-label="Call Vrund">
-            <PhoneIcon /> +91 6354252455
+          <a href="tel:+916354252455" className="tech-pill contact-social-pill" aria-label="Call Vrund">
+            <PhoneIcon /> <span className="contact-social-label">+91 6354252455</span>
           </a>
-          <a href="https://www.linkedin.com/in/vrund-darji-0179742b7/" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="LinkedIn profile">
-            <LinkedInIcon /> LinkedIn
+          <a href="https://www.linkedin.com/in/vrund-darji-0179742b7/" target="_blank" rel="noopener noreferrer" className="tech-pill contact-social-pill" aria-label="LinkedIn profile">
+            <LinkedInIcon /> <span className="contact-social-label">LinkedIn</span>
           </a>
-          <a href="https://github.com/vrunddarji007" target="_blank" rel="noopener noreferrer" className="tech-pill" aria-label="GitHub profile">
-            <GitHubIcon /> GitHub
+          <a href="https://github.com/vrunddarji007" target="_blank" rel="noopener noreferrer" className="tech-pill contact-social-pill" aria-label="GitHub profile">
+            <GitHubIcon /> <span className="contact-social-label">GitHub</span>
           </a>
         </div>
       </div>
