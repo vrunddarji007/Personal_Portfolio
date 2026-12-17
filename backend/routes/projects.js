@@ -54,6 +54,18 @@ const projectValidation = [
   body('order').optional().isInt({ min: 0 }),
 ];
 
+function parseFeatures(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.map((f) => String(f).trim()).filter(Boolean);
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map((f) => String(f).trim()).filter(Boolean);
+  } catch {
+    // fallback to newline-separated string
+  }
+  return String(raw).split('\n').map((f) => f.trim()).filter(Boolean);
+}
+
 // POST /api/projects — create a project
 router.post('/',
   adminAuth,
@@ -66,9 +78,10 @@ router.post('/',
         return res.status(400).json({ success: false, errors: errors.array() });
       }
 
-      const { title, description, gradient, stack, liveUrl, githubUrl, ctaLabel, order } = req.body;
+      const { title, description, gradient, stack, features, liveUrl, githubUrl, ctaLabel, order } = req.body;
       
       const stackArray = stack.split(',').map(s => s.trim()).filter(Boolean);
+      const featuresArray = parseFeatures(features);
       
       let imageUrl = '';
       if (req.file) {
@@ -76,7 +89,7 @@ router.post('/',
       }
 
       const project = await Project.create({
-        title, description, gradient, stack: stackArray, liveUrl, githubUrl, ctaLabel, order, imageUrl
+        title, description, gradient, stack: stackArray, features: featuresArray, liveUrl, githubUrl, ctaLabel, order, imageUrl
       });
 
       res.status(201).json({ success: true, data: project });
@@ -123,10 +136,11 @@ router.put('/:id',
         return res.status(400).json({ success: false, errors: errors.array() });
       }
 
-      const { title, description, gradient, stack, liveUrl, githubUrl, ctaLabel, order } = req.body;
+      const { title, description, gradient, stack, features, liveUrl, githubUrl, ctaLabel, order } = req.body;
       const stackArray = stack.split(',').map(s => s.trim()).filter(Boolean);
+      const featuresArray = parseFeatures(features);
 
-      const updateData = { title, description, gradient, stack: stackArray, liveUrl, githubUrl, ctaLabel, order };
+      const updateData = { title, description, gradient, stack: stackArray, features: featuresArray, liveUrl, githubUrl, ctaLabel, order };
       if (req.file) {
         updateData.imageUrl = `/uploads/${req.file.filename}`;
       }

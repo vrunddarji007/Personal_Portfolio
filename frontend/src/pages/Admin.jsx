@@ -23,7 +23,7 @@ function Admin({ showToast }) {
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [newProject, setNewProject] = useState({
-    title: '', description: '', gradient: '', stack: '', liveUrl: '', githubUrl: '', order: 0
+    title: '', description: '', gradient: '', stack: '', features: '', liveUrl: '', githubUrl: '', order: 0
   });
 
   // Add/Edit Mini Project Form State
@@ -31,7 +31,7 @@ function Admin({ showToast }) {
   const [editingMiniIndex, setEditingMiniIndex] = useState(null);
   const [miniImageFile, setMiniImageFile] = useState(null);
   const [miniForm, setMiniForm] = useState({
-    title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
+    title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', features: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
   });
 
   // Drag & Drop Reorder State
@@ -50,6 +50,9 @@ function Admin({ showToast }) {
     if (token) {
       axios.get(`${API_URL}/settings`)
         .then(res => setSettings(res.data.data || null))
+        .catch(() => {});
+      axios.get(`${API_URL}/projects`)
+        .then(res => setProjects(res.data.data || []))
         .catch(() => {});
     }
   }, [token]);
@@ -117,6 +120,8 @@ function Admin({ showToast }) {
       formData.append('description', newProject.description);
       formData.append('gradient', newProject.gradient);
       formData.append('stack', newProject.stack);
+      const featuresArr = (newProject.features || '').split('\n').map(f => f.trim()).filter(Boolean);
+      formData.append('features', JSON.stringify(featuresArr));
       formData.append('order', newProject.order);
       if (newProject.liveUrl) formData.append('liveUrl', newProject.liveUrl);
       if (newProject.githubUrl) formData.append('githubUrl', newProject.githubUrl);
@@ -149,7 +154,7 @@ function Admin({ showToast }) {
       setShowAddForm(false);
       setEditingProjectId(null);
       setImageFile(null);
-      setNewProject({ title: '', description: '', gradient: '', stack: '', liveUrl: '', githubUrl: '', order: 0 });
+      setNewProject({ title: '', description: '', gradient: '', stack: '', features: '', liveUrl: '', githubUrl: '', order: 0 });
     } catch (err) {
       console.error(err);
       const errorMsg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Failed to save project';
@@ -165,6 +170,7 @@ function Admin({ showToast }) {
     setNewProject({
       ...project,
       stack: project.stack.join(', '),
+      features: Array.isArray(project.features) ? project.features.join('\n') : '',
       liveUrl: project.liveUrl || '',
       githubUrl: project.githubUrl || '',
     });
@@ -175,7 +181,7 @@ function Admin({ showToast }) {
     setShowAddForm(false);
     setEditingProjectId(null);
     setImageFile(null);
-    setNewProject({ title: '', description: '', gradient: '', stack: '', liveUrl: '', githubUrl: '', order: 0 });
+    setNewProject({ title: '', description: '', gradient: '', stack: '', features: '', liveUrl: '', githubUrl: '', order: 0 });
   };
 
   const deleteProject = async (id) => {
@@ -198,7 +204,7 @@ function Admin({ showToast }) {
     setEditingMiniIndex(null);
     setMiniImageFile(null);
     setMiniForm({
-      title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
+      title: '', desc: '', bgGradient: 'linear-gradient(135deg, #1f1c2c, #928DAB)', tags: '', features: '', liveUrl: '', githubUrl: '', imageUrl: '', order: 0
     });
   };
 
@@ -210,6 +216,7 @@ function Admin({ showToast }) {
       desc: mp.desc || '',
       bgGradient: mp.bgGradient || 'linear-gradient(135deg, #1f1c2c, #928DAB)',
       tags: Array.isArray(mp.tags) ? mp.tags.join(', ') : '',
+      features: Array.isArray(mp.features) ? mp.features.join('\n') : '',
       liveUrl: mp.liveUrl || '',
       githubUrl: mp.githubUrl || '',
       imageUrl: mp.imageUrl || '',
@@ -253,6 +260,7 @@ function Admin({ showToast }) {
       desc: miniForm.desc.trim(),
       bgGradient: miniForm.bgGradient.trim() || 'linear-gradient(135deg, #1f1c2c, #928DAB)',
       tags: miniForm.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      features: (miniForm.features || '').split('\n').map((f) => f.trim()).filter(Boolean),
       liveUrl: miniForm.liveUrl.trim(),
       githubUrl: miniForm.githubUrl.trim(),
       imageUrl: miniForm.imageUrl || '',
@@ -530,7 +538,10 @@ function Admin({ showToast }) {
             className={`btn-sm ${activeTab === 'projects' ? 'filled' : 'outline'}`}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <IconRocket /> {projects.length > 0 ? `Projects (${projects.length})` : 'Projects'}
+            <IconRocket /> {(() => {
+              const total = projects.length + (settings?.miniProjects?.length || 0);
+              return total > 0 ? `Projects (${total})` : 'Projects';
+            })()}
           </button>
         </div>
 
@@ -592,7 +603,9 @@ function Admin({ showToast }) {
           {activeTab === 'projects' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '20px', fontFamily: "'Syne', sans-serif" }}>Manage Projects</h3>
+                <h3 style={{ fontSize: '20px', fontFamily: "'Syne', sans-serif" }}>
+                  Manage Projects {projects.length > 0 ? `(${projects.length})` : ''}
+                </h3>
                 <button 
                   onClick={() => showAddForm ? cancelForm() : setShowAddForm(true)}
                   className="btn-primary contact-submit" 
@@ -620,6 +633,11 @@ function Admin({ showToast }) {
                     <div className="form-group">
                         <label className="form-label">Description</label>
                         <textarea className="form-textarea" style={{ height: '80px' }} required value={newProject.description} onChange={e => setNewProject({...newProject, description: e.target.value})} placeholder="Describe the project..." />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Key Features (1 point per line)</label>
+                        <textarea className="form-textarea" style={{ height: '90px' }} value={newProject.features} onChange={e => setNewProject({...newProject, features: e.target.value})} placeholder={"AI mock interviews with real-time feedback\nResume analysis with ATS-style scoring\nJWT auth with protected routes"} />
                     </div>
 
                     <div className="contact-row">
@@ -810,6 +828,11 @@ function Admin({ showToast }) {
                     <div className="form-group">
                       <label className="form-label">Description</label>
                       <textarea className="form-textarea" style={{ height: '80px' }} required value={miniForm.desc} onChange={e => setMiniForm({ ...miniForm, desc: e.target.value })} placeholder="Describe the mini project..." />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Key Features (1 point per line)</label>
+                      <textarea className="form-textarea" style={{ height: '90px' }} value={miniForm.features} onChange={e => setMiniForm({ ...miniForm, features: e.target.value })} placeholder={"Responsive product showcase & grid layout\nCategory navigation & interactive UI"} />
                     </div>
 
                     <div className="contact-row">

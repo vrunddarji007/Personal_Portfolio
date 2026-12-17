@@ -14,6 +14,7 @@ const siteContentSchema = new mongoose.Schema({
       name: String,
       desc: String,
       tags: [String],
+    features: [String],
       iconName: String, // fallback for predefined icons
       bg: String,
       order: { type: Number, default: 0 }
@@ -29,6 +30,7 @@ const siteContentSchema = new mongoose.Schema({
     title: String,
     desc: String,
     tags: [String],
+    features: [String],
     icon: String, // Legacy, keeping for backwards compatibility
     imageUrl: String, // New field for photo
     bgGradient: String,

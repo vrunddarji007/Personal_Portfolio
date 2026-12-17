@@ -8,6 +8,7 @@ const projectSchema = new mongoose.Schema({
   emoji: { type: String, default: '🚀' },
   gradient: { type: String, default: 'linear-gradient(135deg,#1a0533,#2d1b69,#0f3a6e)' },
   stack: [{ type: String }],
+  features: [{ type: String }],
   liveUrl: { type: String, default: '#' },
   githubUrl: { type: String, default: '#' },
   ctaLabel: { type: String, default: 'Live Demo ↗' },
