@@ -93,8 +93,6 @@ const TECH_PILLS = [
   { Icon: IconTailwind, label: 'Tailwind' },
 ];
 
-const LEARNING_PILLS = ['AWS Cloud Practitioner', 'Docker', 'PostgreSQL', 'Firebase', 'System Design'];
-
 const containerVariants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.09 } },
@@ -163,22 +161,6 @@ function Skills() {
             <Icon size={22} />
           </div>
         ))}
-      </motion.div>
-
-      {/* Currently learning */}
-      <motion.div
-        style={{ marginTop: '32px', textAlign: 'center' }}
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-      >
-        <p className="learning-label">🔬 Currently Exploring</p>
-        <div className="tech-row" style={{ justifyContent: 'center', marginTop: '10px', flexWrap: 'wrap' }}>
-          {LEARNING_PILLS.map((pill, i) => (
-            <span key={i} className="tag learning-tag">{pill}</span>
-          ))}
-        </div>
       </motion.div>
     </section>
   );
